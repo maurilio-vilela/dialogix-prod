@@ -294,6 +294,13 @@ export const initWASocket = async (whatsapp: Whatsapp): Promise<Session> => {
           transactionOpts: { maxCommitRetries: 10, delayBetweenTriesMs: 3000 },
           shouldIgnoreJid: jid => isJidBroadcast(jid),
           cachedGroupMetadata,
+          // Sem isso, o preview de link (quando gerado automaticamente pelo
+          // sendMessage) usa só uma miniatura JPEG comprimida localmente, sem
+          // dimensões reais — o WhatsApp então renderiza o card pequeno
+          // (~90x90) em vez do card grande (330x173) que aparece no
+          // WhatsApp Web manual. Com isso ligado, a imagem do OG é enviada
+          // pro servidor de mídia do WhatsApp (mesmo caminho do envio manual).
+          generateHighQualityLinkPreview: true,
         }) as any;
 
         resolve(wsocket);
